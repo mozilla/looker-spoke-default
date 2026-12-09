@@ -6,7 +6,7 @@ view: newtab_clients_daily_aggregates {
     sql: SELECT
           *
         FROM
-          `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_aggregates_v2`
+          `moz-fx-data-shared-prod.firefox_desktop.newtab_clients_daily_aggregates`
         WHERE
           submission_date
           BETWEEN
