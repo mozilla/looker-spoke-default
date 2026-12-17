@@ -144,49 +144,6 @@ See runbook for resolution details: {{ 'https://mozilla-hub.atlassian.net/wiki/s
     }
   }
 
-  # Used by the current "Missing document namespaces" and "Missing DocTypes/versions" tiles.
-  # Remove both once dashboard 387 uses the combined tile with new_bug.
-  dimension: new_bug_namespace_only {
-    label: "New Bug Namespace"
-    type: string
-    sql: "create Bug" ;;
-    link: {
-      label: "create new Bug"
-      url: "
-https://bugzilla.mozilla.org/enter_bug.cgi?
-product=Data+Platform+and+Tools
-&component=General
-&bug_type=defect
-&status_whiteboard=%5Bdataquality%5D
-&short_desc=missing+namespaces+and+document+types+in+%60{{ document_namespace }}%60%3A%20 {{ list_of_document_types._rendered_value }}
-&comment=`{{ document_namespace }}` had {{ total_errors }} pings with missing schemas in the past week. Document types: {{ list_of_document_types._rendered_value }}%0D%0A%0D%0A
-See runbook for resolution details: {{ 'https://mozilla-hub.atlassian.net/wiki/spaces/IP/pages/284721153/Missing+Document+Namespace+Bugs' | url_encode }}
-"
-      icon_url: "https://bugzilla.mozilla.org/favicon.ico"
-    }
-  }
-
-  dimension: new_bug_namespace_and_type{
-    label: "New Bug Namespace and Type"
-    type: string
-    sql: "create Bug" ;;
-    link: {
-      label: "create new Bug"
-      url: "
-https://bugzilla.mozilla.org/enter_bug.cgi?
-product=Data+Platform+and+Tools
-&component=General
-&bug_type=defect
-&status_whiteboard=%5Bdataquality%5D
-&short_desc=missing+namespace+and+document+types+in+
-{{ document_namespace }}.{{ document_type }}
-&comment=`{{ document_namespace }}.{{ document_type }}` had {{ total_errors }} pings with missing schemas in the past week.%0D%0A%0D%0A
-See runbook for resolution details: {{ 'https://mozilla-hub.atlassian.net/wiki/spaces/IP/pages/284721153/Missing+Document+Namespace+Bugs' | url_encode }}
-"
-      icon_url: "https://bugzilla.mozilla.org/favicon.ico"
-    }
-  }
-
   # Measures
   measure: total_pings {
     type: sum
@@ -216,9 +173,5 @@ See runbook for resolution details: {{ 'https://mozilla-hub.atlassian.net/wiki/s
     type: number
     sql: (${total_errors_last_week} - ${total_errors_prev_week}) / NULLIF(${total_errors_prev_week}, 0) ;;
     value_format_name: percent_2
-  }
-  measure: list_of_document_types {
-    type: list
-    list_field: document_type
   }
 }
