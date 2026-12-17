@@ -592,18 +592,29 @@ view: newtab_clients_daily_aggregates {
     group_label: "Base Fields"
   }
 
+  # Nulls are labelled rather than left null. The underlying column is NULL for
+  # roughly 9% of clients a day -- those that sent no addons ping -- and for
+  # every row before 2026-01-01. That is a large, meaningful group, not an
+  # absence, and leaving it null made it unusable in two ways: it cannot be
+  # picked from a dashboard filter without the NULL filter-expression keyword,
+  # and as a pivot value it has no series name to render or label. Coalescing
+  # here gives it an ordinary string value, so it filters, pivots and legends
+  # like any version. The sentinel sorts after every numeric version, which is
+  # also where it belongs in a legend.
+  #
+  # To select only the real versions, filter to -"Not reported".
   dimension: newtab_addon_version {
-    sql: ${TABLE}.newtab_addon_version ;;
+    sql: COALESCE(${TABLE}.newtab_addon_version, 'Not reported') ;;
     type: string
     suggest_persist_for: "24 hours"
     group_label: "Base Fields"
     label: "Newtab Addon Version"
     description: "Version of the newtab@mozilla.org addon reported by the client. Taken
-    from the client's last addons ping of the day. NULL when the client sent no addons
-    ping reporting the newtab addon that day, and for dates before 2026-01-01, when the
-    upstream newtab_addon_versions_daily_v1 table starts. A trainhopped newtab can run
-    several versions ahead of app_version, so this, not app_version, is the version of
-    the newtab code the client is actually running."
+    from the client's last addons ping of the day. 'Not reported' when the client sent
+    no addons ping reporting the newtab addon that day, and for dates before 2026-01-01,
+    when the upstream newtab_addon_versions_daily_v1 table starts. A trainhopped newtab
+    can run several versions ahead of app_version, so this, not app_version, is the
+    version of the newtab code the client is actually running."
   }
 
   dimension: os_version {
