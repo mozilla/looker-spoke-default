@@ -16,4 +16,7 @@
 413: "mozilla_vpn::vpn_saasboard__churn"
 433: "mozilla_vpn::vpn_saasboard__revenue"
 501: "mozilla_vpn::vpn_acquisition_funnel_view_desktop_user_journey"
-1978: "relay_backend::relay_product_stats"
+# Disabled: the CI API user gets a 404 when it edits dashboard 1978, most likely
+# missing Edit access on its folder ("Firefox Relay" > "Product metrics").
+# Re-enable once the folder access is fixed.
+# 1978: "relay_backend::relay_product_stats"
