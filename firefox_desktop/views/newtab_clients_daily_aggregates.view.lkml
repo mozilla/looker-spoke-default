@@ -6,7 +6,7 @@ view: newtab_clients_daily_aggregates {
     sql: SELECT
           *
         FROM
-          `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_aggregates_v2`
+          `moz-fx-data-shared-prod.firefox_desktop.newtab_clients_daily_aggregates`
         WHERE
           submission_date
           BETWEEN
@@ -380,6 +380,110 @@ view: newtab_clients_daily_aggregates {
     sql: ${TABLE}.any_content_click_clients ;;
   }
 
+  dimension: sponsored_content_inventory_count {
+    group_label: "Metrics"
+    label: "Sponsored Content Inventory Count"
+    description: "Count of times a story slot that can hold a sponsored story was shown, whether it showed a sponsored or an organic story, with newtab opened in default UI. Available from Firefox 157."
+    type: number
+    sql: ${TABLE}.sponsored_content_inventory_count ;;
+  }
+
+  dimension: sponsored_content_inventory_visits {
+    group_label: "Metrics"
+    label: "Sponsored Content Inventory Visits"
+    description: "Count of newtab visits that showed at least one story slot that can hold a sponsored story. Available from Firefox 157."
+    type: number
+    sql: ${TABLE}.sponsored_content_inventory_visits ;;
+  }
+
+  dimension: sponsored_content_inventory_clients {
+    group_label: "Metrics"
+    label: "Sponsored Content Inventory Clients"
+    description: "Count of unique clients with at least one visit that showed a story slot that can hold a sponsored story. Available from Firefox 157; 0 for earlier versions."
+    type: number
+    sql: ${TABLE}.sponsored_content_inventory_clients ;;
+  }
+
+  dimension: sponsored_topsite_inventory_count {
+    group_label: "Metrics"
+    label: "Sponsored Topsite Inventory Count"
+    description: "Count of times a shortcut slot that can hold a sponsored shortcut was shown, whether it showed a sponsored or an organic shortcut, with newtab opened in default UI. Available from Firefox 157."
+    type: number
+    sql: ${TABLE}.sponsored_topsite_inventory_count ;;
+  }
+
+  dimension: sponsored_topsite_inventory_visits {
+    group_label: "Metrics"
+    label: "Sponsored Topsite Inventory Visits"
+    description: "Count of newtab visits that showed at least one shortcut slot that can hold a sponsored shortcut. Available from Firefox 157."
+    type: number
+    sql: ${TABLE}.sponsored_topsite_inventory_visits ;;
+  }
+
+  dimension: sponsored_topsite_inventory_clients {
+    group_label: "Metrics"
+    label: "Sponsored Topsite Inventory Clients"
+    description: "Count of unique clients with at least one visit that showed a shortcut slot that can hold a sponsored shortcut. Available from Firefox 157; 0 for earlier versions."
+    type: number
+    sql: ${TABLE}.sponsored_topsite_inventory_clients ;;
+  }
+
+  dimension: any_topsite_impression_clients {
+    group_label: "Metrics"
+    label: "Any Topsite Impression Clients"
+    description: "Count of unique clients with at least one topsite impression (organic or sponsored) on the newtab in the default UI."
+    type: number
+    sql: ${TABLE}.any_topsite_impression_clients ;;
+  }
+
+  dimension: organic_topsite_impression_clients {
+    group_label: "Metrics"
+    label: "Organic Topsite Impression Clients"
+    description: "Count of unique clients with at least one organic topsite impression on the newtab in the default UI."
+    type: number
+    sql: ${TABLE}.organic_topsite_impression_clients ;;
+  }
+
+  dimension: sponsored_topsite_impression_clients {
+    group_label: "Metrics"
+    label: "Sponsored Topsite Impression Clients"
+    description: "Count of unique clients with at least one sponsored topsite impression on the newtab in the default UI."
+    type: number
+    sql: ${TABLE}.sponsored_topsite_impression_clients ;;
+  }
+
+  dimension: organic_pinned_topsite_impression_count {
+    group_label: "Metrics"
+    label: "Organic Pinned Topsite Impression Count"
+    description: "Count of pinned organic topsite impressions with newtab opened in default UI. Available from Firefox 144."
+    type: number
+    sql: ${TABLE}.organic_pinned_topsite_impression_count ;;
+  }
+
+  dimension: organic_unpinned_topsite_impression_count {
+    group_label: "Metrics"
+    label: "Organic Unpinned Topsite Impression Count"
+    description: "Count of unpinned organic topsite impressions with newtab opened in default UI. Available from Firefox 144."
+    type: number
+    sql: ${TABLE}.organic_unpinned_topsite_impression_count ;;
+  }
+
+  dimension: organic_pinned_topsite_click_count {
+    group_label: "Metrics"
+    label: "Organic Pinned Topsite Click Count"
+    description: "Count of clicks on pinned organic topsites with newtab opened in default UI. Available from Firefox 144."
+    type: number
+    sql: ${TABLE}.organic_pinned_topsite_click_count ;;
+  }
+
+  dimension: organic_unpinned_topsite_click_count {
+    group_label: "Metrics"
+    label: "Organic Unpinned Topsite Click Count"
+    description: "Count of clicks on unpinned organic topsites with newtab opened in default UI. Available from Firefox 144."
+    type: number
+    sql: ${TABLE}.organic_unpinned_topsite_click_count ;;
+  }
+
   dimension: app_version {
     sql: ${TABLE}.app_version ;;
     type: number
@@ -486,6 +590,42 @@ view: newtab_clients_daily_aggregates {
     type: string
     suggest_persist_for: "24 hours"
     group_label: "Base Fields"
+  }
+
+  dimension: newtab_addon_version {
+    sql: ${TABLE}.newtab_addon_version ;;
+    type: string
+    suggest_persist_for: "24 hours"
+    group_label: "Base Fields"
+    label: "Newtab Addon Version"
+    description: "Version of the newtab@mozilla.org addon reported by the client. Taken
+    from the client's last addons ping of the day. NULL when the client sent no addons
+    ping reporting the newtab addon that day, and for dates before 2026-01-01, when the
+    upstream newtab_addon_versions_daily_v1 table starts. A trainhopped newtab can run
+    several versions ahead of app_version, so this, not app_version, is the version of
+    the newtab code the client is actually running."
+  }
+
+  dimension: os_version {
+    sql: ${TABLE}.os_version ;;
+    type: string
+    suggest_persist_for: "24 hours"
+    group_label: "Base Fields"
+    label: "OS Version"
+    description: "The operating system version running at the client prior to
+    normalization (for example 10.0 for Windows, 25.3.0 for macOS). Windows 10 and
+    Windows 11 both show 10.0 -- use Windows Version to tell them apart."
+  }
+
+  dimension: windows_version {
+    sql: ${TABLE}.windows_version ;;
+    type: string
+    suggest_persist_for: "24 hours"
+    group_label: "Base Fields"
+    label: "Windows Version"
+    description: "Windows version name derived from os, os_version and
+    windows_build_number (for example Windows 10, Windows 11). Builds 22000 and above on
+    os_version 10.0 are Windows 11. NULL for non-Windows clients."
   }
 
   dimension_group: submission {
@@ -1095,6 +1235,110 @@ view: newtab_clients_daily_aggregates {
     description: "Sum of Any Content Click Clients"
   }
 
+  measure: sponsored_content_inventory_count_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_content_inventory_count*1 ;;
+    label: "Sponsored Content Inventory Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Content Inventory Count"
+  }
+
+  measure: sponsored_content_inventory_visits_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_content_inventory_visits*1 ;;
+    label: "Sponsored Content Inventory Visits Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Content Inventory Visits"
+  }
+
+  measure: sponsored_content_inventory_clients_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_content_inventory_clients*1 ;;
+    label: "Sponsored Content Inventory Clients Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Content Inventory Clients"
+  }
+
+  measure: sponsored_topsite_inventory_count_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_topsite_inventory_count*1 ;;
+    label: "Sponsored Topsite Inventory Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Topsite Inventory Count"
+  }
+
+  measure: sponsored_topsite_inventory_visits_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_topsite_inventory_visits*1 ;;
+    label: "Sponsored Topsite Inventory Visits Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Topsite Inventory Visits"
+  }
+
+  measure: sponsored_topsite_inventory_clients_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_topsite_inventory_clients*1 ;;
+    label: "Sponsored Topsite Inventory Clients Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Topsite Inventory Clients"
+  }
+
+  measure: any_topsite_impression_clients_sum {
+    type: sum
+    sql: ${TABLE}.any_topsite_impression_clients*1 ;;
+    label: "Any Topsite Impression Clients Sum"
+    group_label: "Statistics"
+    description: "Sum of Any Topsite Impression Clients"
+  }
+
+  measure: organic_topsite_impression_clients_sum {
+    type: sum
+    sql: ${TABLE}.organic_topsite_impression_clients*1 ;;
+    label: "Organic Topsite Impression Clients Sum"
+    group_label: "Statistics"
+    description: "Sum of Organic Topsite Impression Clients"
+  }
+
+  measure: sponsored_topsite_impression_clients_sum {
+    type: sum
+    sql: ${TABLE}.sponsored_topsite_impression_clients*1 ;;
+    label: "Sponsored Topsite Impression Clients Sum"
+    group_label: "Statistics"
+    description: "Sum of Sponsored Topsite Impression Clients"
+  }
+
+  measure: organic_pinned_topsite_impression_count_sum {
+    type: sum
+    sql: ${TABLE}.organic_pinned_topsite_impression_count*1 ;;
+    label: "Organic Pinned Topsite Impression Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Organic Pinned Topsite Impression Count"
+  }
+
+  measure: organic_unpinned_topsite_impression_count_sum {
+    type: sum
+    sql: ${TABLE}.organic_unpinned_topsite_impression_count*1 ;;
+    label: "Organic Unpinned Topsite Impression Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Organic Unpinned Topsite Impression Count"
+  }
+
+  measure: organic_pinned_topsite_click_count_sum {
+    type: sum
+    sql: ${TABLE}.organic_pinned_topsite_click_count*1 ;;
+    label: "Organic Pinned Topsite Click Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Organic Pinned Topsite Click Count"
+  }
+
+  measure: organic_unpinned_topsite_click_count_sum {
+    type: sum
+    sql: ${TABLE}.organic_unpinned_topsite_click_count*1 ;;
+    label: "Organic Unpinned Topsite Click Count Sum"
+    group_label: "Statistics"
+    description: "Sum of Organic Unpinned Topsite Click Count"
+  }
+
   set: metrics {
     fields: [
       any_engagement_visits,
@@ -1199,6 +1443,32 @@ view: newtab_clients_daily_aggregates {
       organic_content_click_clients_sum,
       sponsored_content_click_clients_sum,
       any_content_click_clients_sum,
+      sponsored_content_inventory_count,
+      sponsored_content_inventory_visits,
+      sponsored_content_inventory_clients,
+      sponsored_topsite_inventory_count,
+      sponsored_topsite_inventory_visits,
+      sponsored_topsite_inventory_clients,
+      any_topsite_impression_clients,
+      organic_topsite_impression_clients,
+      sponsored_topsite_impression_clients,
+      organic_pinned_topsite_impression_count,
+      organic_unpinned_topsite_impression_count,
+      organic_pinned_topsite_click_count,
+      organic_unpinned_topsite_click_count,
+      sponsored_content_inventory_count_sum,
+      sponsored_content_inventory_visits_sum,
+      sponsored_content_inventory_clients_sum,
+      sponsored_topsite_inventory_count_sum,
+      sponsored_topsite_inventory_visits_sum,
+      sponsored_topsite_inventory_clients_sum,
+      any_topsite_impression_clients_sum,
+      organic_topsite_impression_clients_sum,
+      sponsored_topsite_impression_clients_sum,
+      organic_pinned_topsite_impression_count_sum,
+      organic_unpinned_topsite_impression_count_sum,
+      organic_pinned_topsite_click_count_sum,
+      organic_unpinned_topsite_click_count_sum,
     ]
   }
 
