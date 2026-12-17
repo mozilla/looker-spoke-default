@@ -606,26 +606,6 @@ view: newtab_clients_daily_aggregates {
     the newtab code the client is actually running."
   }
 
-  dimension: newtab_addon_source {
-    sql: CASE
-          WHEN ${TABLE}.newtab_addon_version IS NULL THEN "Unknown"
-          WHEN REGEXP_CONTAINS(${TABLE}.newtab_addon_version, r'^\d+\.\d+\.\d{8}\.\d+$') THEN "Trainhop"
-          ELSE "Built-in"
-        END ;;
-    type: string
-    suggest_persist_for: "24 hours"
-    group_label: "Base Fields"
-    label: "Newtab Addon Source"
-    suggestions: ["Trainhop", "Built-in", "Unknown"]
-    description: "Whether the newtab addon was trainhopped or shipped with the browser,
-    inferred from the shape of newtab_addon_version: a trainhop build carries a datestamp
-    (163.0.20261126.170749) and a built-in one a plain semver matching the release
-    (159.2.0). The authoritative isSystem flag exists on newtab_addon_versions_daily_v1
-    but is not carried through to this table, so this is inferred rather than read.
-    Checked against that flag over 2026-12-10 to 2026-12-16: 1 row in 550 million
-    disagreed."
-  }
-
   dimension: os_version {
     sql: ${TABLE}.os_version ;;
     type: string
