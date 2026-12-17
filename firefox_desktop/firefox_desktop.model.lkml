@@ -64,6 +64,7 @@ include: "//looker-hub/firefox_desktop/views/newtab_interactions_table.view.lkml
 include: "//looker-hub/firefox_desktop/views/newtab_live_table.view.lkml"
 include: "//looker-hub/firefox_desktop/views/newtab_table.view.lkml"
 include: "//looker-hub/firefox_desktop/views/newtab_visits_table.view.lkml"
+include: "//looker-hub/firefox_desktop/datagroups/newtab_clients_daily_aggregates_table_last_updated.datagroup.lkml"
 include: "//looker-hub/firefox_desktop/views/onboarding_table.view.lkml"
 include: "//looker-hub/firefox_desktop/views/prototype_no_code_events_table.view.lkml"
 include: "//looker-hub/firefox_desktop/views/pseudo_main_table.view.lkml"
@@ -104,6 +105,18 @@ include: "explores/event_funnel.explore.lkml"
 
 explore: newtab_clients_daily_aggregates {
   label: "Newtab Clients Daily Aggregates"
+
+  # The source table is rebuilt once a day, so a result is good until it is.
+  # Without this the explore ran on Looker's default policy and only 54 of 249
+  # runs over a week came from cache; the rest re-queried BigQuery at 2.04s
+  # average against 0.17s for a cache hit. The dashboards on this explore each
+  # fire a dozen tiles at the same date range, so the saving is per tile.
+  #
+  # The datagroup is generated in looker-hub and triggers on the storage
+  # modification time of newtab_clients_daily_aggregates_v3, with a 24 hour
+  # ceiling, so a backfill invalidates the cache rather than waiting it out.
+  persist_with: newtab_clients_daily_aggregates_table_last_updated
+
   always_filter: {
     filters: [
       newtab_clients_daily_aggregates.submission_date_range: "7 days"
